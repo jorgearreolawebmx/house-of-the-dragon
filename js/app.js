@@ -258,7 +258,7 @@
     }
     function mover(anim, extra) {
       pista.classList.toggle('anima', !!anim);
-      pista.style.transform = 'translate3d(' + (-(idx + 1) * ancho + (extra || 0)) + 'px,0,0)';
+      pista.style.transform = 'translate3d(calc(' + (-(idx + 1) * 100) + '% + ' + (extra || 0) + 'px),0,0)';
       $('galContador').textContent = (((idx % n) + n) % n + 1) + ' / ' + n;
     }
     function ir(nuevo) { idx = nuevo; cargarCerca(); mover(true); }
@@ -266,7 +266,7 @@
       if (idx >= n) { idx = 0; mover(false); } else if (idx < 0) { idx = n - 1; mover(false); }
       cargarCerca();
     });
-    function medir() { ancho = ventana.clientWidth; mover(false); }
+    function medir() { ancho = ventana.getBoundingClientRect().width; mover(false); }
     new ResizeObserver(medir).observe(ventana);
     $('galPrev').addEventListener('click', function () { parar(); ir(idx - 1); });
     $('galNext').addEventListener('click', function () { parar(); ir(idx + 1); });
@@ -444,40 +444,77 @@
 
   /* ---------- brasas y ceniza (canvas ligero) ---------- */
   var brasas = (function () {
-    var cv = $('brasas'), ctx = cv.getContext('2d'), ps = [], raf = 0, w = 0, h = 0, dpr = 1, sprite;
+    // Chispas alargadas (estela orientada a su trayectoria), brillos desenfocados y ceniza.
+    var cv = $('brasas'), ctx = cv.getContext('2d'), ps = [], raf = 0, w = 0, h = 0, dpr = 1, sprite, chispas, t0 = 0, tiempo = 0;
     function hacerSprite() {
-      sprite = document.createElement('canvas'); sprite.width = sprite.height = 32;
-      var g = sprite.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-      gr.addColorStop(0, 'rgba(255,236,190,1)'); gr.addColorStop(.25, 'rgba(255,160,60,.9)'); gr.addColorStop(.6, 'rgba(200,60,10,.25)'); gr.addColorStop(1, 'rgba(120,20,0,0)');
-      g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+      sprite = document.createElement('canvas'); sprite.width = sprite.height = 48;
+      var g = sprite.getContext('2d'), gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+      gr.addColorStop(0, 'rgba(255,215,140,.95)'); gr.addColorStop(.3, 'rgba(255,120,30,.45)'); gr.addColorStop(1, 'rgba(160,20,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
+      // paletas de chispa: [cabeza, cuerpo, cola]
+      chispas = [['255,246,205', '255,176,60', '235,70,12'], ['255,226,150', '255,130,28', '210,42,6'], ['255,205,120', '250,92,18', '170,22,2']];
     }
     function medir() {
       dpr = Math.min(1.5, window.devicePixelRatio || 1); w = innerWidth; h = innerHeight;
-      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var cuantas = Math.round(Math.min(46, Math.max(18, w / 16)));
+      cv.width = w * dpr; cv.height = h * dpr;
+      var cuantas = Math.round(Math.min(110, Math.max(55, w / 6)));
       while (ps.length < cuantas) ps.push(nueva(true));
       ps.length = cuantas;
     }
     function nueva(cualquierAltura) {
-      var ceniza = Math.random() < 0.3;
-      return { x: Math.random() * w, y: cualquierAltura ? Math.random() * h : h + 10, r: ceniza ? 1 + Math.random() * 1.5 : 1.5 + Math.random() * 3,
-        vy: -(0.25 + Math.random() * 0.7), vx: (Math.random() - 0.5) * 0.3, f: Math.random() * 6.28, a: 0.35 + Math.random() * 0.55, ceniza: ceniza };
-    }
-    function paso() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = 'lighter';
-      for (var i = 0; i < ps.length; i++) {
-        var p = ps[i]; p.f += 0.02; p.y += p.vy; p.x += p.vx + Math.sin(p.f) * 0.35;
-        if (p.y < -12 || p.x < -12 || p.x > w + 12) { ps[i] = nueva(false); continue; }
-        var alfa = p.a * Math.min(1, (h - p.y) / 120 + 0.1) * (0.75 + Math.sin(p.f * 3) * 0.25);
-        if (p.ceniza) { ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = 'rgba(190,170,150,' + (alfa * 0.45) + ')'; ctx.fillRect(p.x, p.y, p.r, p.r); ctx.globalCompositeOperation = 'lighter'; }
-        else { ctx.globalAlpha = alfa; var s = p.r * 4; ctx.drawImage(sprite, p.x - s / 2, p.y - s / 2, s, s); ctx.globalAlpha = 1; }
+      var tipo = Math.random(), p = { x: Math.random() * w, y: cualquierAltura ? Math.random() * h : h + 20, f: Math.random() * 6.28 };
+      if (tipo < 0.7) { // chispa
+        var vel = 70 + Math.random() * 150, ang = -Math.PI / 2 + (Math.random() - 0.35) * 0.9;
+        p.t = 'c'; p.vx = Math.cos(ang) * vel; p.vy = Math.sin(ang) * vel; p.vida = p.vidaMax = 2.4 + Math.random() * 3.6;
+        p.largo = 22 + Math.random() * 40; p.grosor = 0.9 + Math.random() * 1.5; p.s = chispas[(Math.random() * 3) | 0];
+        p.giro = (Math.random() - 0.5) * 1.6; p.a = 0.8 + Math.random() * 0.2;
+        if (!cualquierAltura && Math.random() < 0.6) { p.x = Math.random() * w; p.y = h * (0.25 + Math.random() * 0.8); }
+      } else if (tipo < 0.82) { // brillo desenfocado (bokeh)
+        p.t = 'b'; p.vx = (Math.random() - 0.5) * 12; p.vy = -(10 + Math.random() * 22); p.r = 6 + Math.random() * 18; p.a = 0.18 + Math.random() * 0.3; p.vida = p.vidaMax = 6 + Math.random() * 6;
+      } else { // ceniza
+        p.t = 'a'; p.vx = (Math.random() - 0.5) * 14; p.vy = -(8 + Math.random() * 20); p.r = 0.8 + Math.random() * 1.6; p.a = 0.25 + Math.random() * 0.3; p.vida = p.vidaMax = 8 + Math.random() * 6;
       }
+      return p;
+    }
+    function paso(ahora) {
+      var dt = Math.min(0.05, ((ahora || 0) - (t0 || ahora || 0)) / 1000); t0 = ahora; tiempo += dt;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      var viento = Math.sin(tiempo * 0.35) * 18;
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i]; p.vida -= dt; p.f += dt;
+        if (p.vida <= 0 || p.y < -40 || p.x < -40 || p.x > w + 40) { ps[i] = nueva(false); continue; }
+        var k = p.vida / p.vidaMax, entra = Math.min(1, (p.vidaMax - p.vida) * 4);
+        if (p.t === 'c') {
+          // turbulencia: la trayectoria se curva y la chispa pierde fuerza al enfriarse
+          var turb = Math.sin(p.f * 2.3 + p.x * 0.01) * 60 + Math.cos(p.f * 1.7 + p.y * 0.013) * 40;
+          var c = Math.cos(p.giro * dt), sn = Math.sin(p.giro * dt), vx = p.vx * c - p.vy * sn; p.vy = p.vx * sn + p.vy * c; p.vx = vx;
+          p.vx += (turb + viento) * dt; p.vy -= 12 * dt; p.vx *= 0.995; p.vy *= 0.995;
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          var rapidez = Math.sqrt(p.vx * p.vx + p.vy * p.vy), largo = p.largo * Math.min(1.6, rapidez / 120) * (0.5 + k * 0.5);
+          var parpadeo = 0.85 + Math.sin(p.f * 23 + i) * 0.15;
+          var al = p.a * entra * Math.min(1, k * 1.8) * parpadeo, ux = p.vx / rapidez, uy = p.vy / rapidez, tx = p.x - ux * largo, ty = p.y - uy * largo, pal = p.s;
+          var gr = ctx.createLinearGradient(tx, ty, p.x, p.y);
+          gr.addColorStop(0, 'rgba(' + pal[2] + ',0)'); gr.addColorStop(.5, 'rgba(' + pal[2] + ',' + (al * .55) + ')');
+          gr.addColorStop(.85, 'rgba(' + pal[1] + ',' + al + ')'); gr.addColorStop(1, 'rgba(' + pal[0] + ',' + al + ')');
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1; ctx.strokeStyle = gr; ctx.lineCap = 'round';
+          ctx.lineWidth = p.grosor; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(p.x, p.y); ctx.stroke();
+          ctx.globalAlpha = al * 0.55; var gs = p.grosor * 6; ctx.drawImage(sprite, p.x - gs / 2, p.y - gs / 2, gs, gs);
+        } else if (p.t === 'b') {
+          p.x += (p.vx + viento * 0.3) * dt; p.y += p.vy * dt;
+          ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = p.a * entra * Math.min(1, k * 2) * (0.7 + Math.sin(p.f * 2) * 0.3);
+          ctx.drawImage(sprite, p.x - p.r, p.y - p.r, p.r * 2, p.r * 2);
+        } else {
+          p.x += (p.vx + viento * 0.6 + Math.sin(p.f * 1.3) * 10) * dt; p.y += p.vy * dt;
+          ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = p.a * entra * Math.min(1, k * 2);
+          ctx.fillStyle = '#b9aa98'; ctx.fillRect(p.x, p.y, p.r, p.r * 0.8);
+        }
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       raf = requestAnimationFrame(paso);
     }
     var api = {
-      iniciar: function () { if (reduceMotion || raf) return; if (!sprite) { hacerSprite(); medir(); } raf = requestAnimationFrame(paso); },
-      detener: function () { cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); },
+      iniciar: function () { if (reduceMotion || raf) return; if (!sprite) { hacerSprite(); medir(); } t0 = 0; raf = requestAnimationFrame(paso); },
+      detener: function () { cancelAnimationFrame(raf); raf = 0; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); },
     };
     window.addEventListener('resize', function () { if (sprite) medir(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else if (abierta) api.iniciar(); });
