@@ -14,8 +14,8 @@
 <link rel="preload" as="image" href="assets/media/sobre-cerrado.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
-<link rel="stylesheet" href="css/estilos.css?v=4">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="css/estilos.css?v=5">
 </head>
 <body class="en-intro">
 
@@ -151,20 +151,20 @@
     <h2 class="titulo" data-revela="arriba">Confirma tu asistencia</h2>
     <p class="texto-centro" data-revela="arriba">Desliza el dragón hacia tu respuesta</p>
     <div class="rsvp" id="rsvp" data-revela="arriba">
-      <div class="rsvp-etiquetas">
-        <span class="rsvp-op rsvp-no">‹ No podré asistir</span>
-        <span class="rsvp-op rsvp-si">Sí, confirmaré mi asistencia ›</span>
+      <div class="rsvp-fila">
+        <span class="rsvp-op rsvp-no">No podré</span>
+        <div class="rsvp-riel" id="rsvpRiel">
+          <img src="assets/img/riel-dorado.webp" alt="" width="1000" height="356" loading="lazy">
+          <span class="rsvp-flecha izq" aria-hidden="true">‹</span>
+          <span class="rsvp-flecha der" aria-hidden="true">›</span>
+          <button class="rsvp-dragon" id="rsvpDragon" type="button" role="slider" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"
+            aria-valuetext="Sin respuesta" aria-label="Desliza el dragón: izquierda no podré asistir, derecha sí asistiré. También puedes usar las flechas del teclado.">
+            <img src="assets/img/emblema-dorado.webp" alt="" width="360" height="354" draggable="false">
+          </button>
+        </div>
+        <span class="rsvp-op rsvp-si">Sí, asistiré</span>
       </div>
-      <div class="rsvp-riel" id="rsvpRiel">
-        <img src="assets/img/riel-dorado.webp" alt="" width="1000" height="356" loading="lazy">
-        <span class="rsvp-flecha izq" aria-hidden="true">‹‹</span>
-        <span class="rsvp-flecha der" aria-hidden="true">››</span>
-        <button class="rsvp-dragon" id="rsvpDragon" type="button" role="slider" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"
-          aria-valuetext="Sin respuesta" aria-label="Desliza el dragón: izquierda no podré asistir, derecha sí asistiré. También puedes usar las flechas del teclado.">
-          <img src="assets/img/emblema-dorado.webp" alt="" width="360" height="354" draggable="false">
-        </button>
-      </div>
-      <p class="rsvp-ayuda" id="rsvpAyuda">← No · arrastra el dragón · Sí →</p>
+      <p class="rsvp-ayuda" id="rsvpAyuda">Puedes cambiar tu respuesta</p>
       <div class="rsvp-resultado" id="rsvpResultado" hidden aria-live="polite">
         <p class="rsvp-eleccion" id="rsvpEleccion"></p>
         <blockquote class="rsvp-mensaje" id="rsvpMensaje"></blockquote>
@@ -234,7 +234,7 @@
 </dialog>
 
 <noscript><p class="noscript">Esta invitación necesita JavaScript para mostrarse.</p></noscript>
-<script src="js/config.js?v=4"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
