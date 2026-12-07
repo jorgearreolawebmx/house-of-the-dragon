@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
-<link rel="stylesheet" href="css/estilos.css?v=15">
+<link rel="stylesheet" href="css/estilos.css?v=16">
 </head>
 <body class="en-intro">
 
@@ -55,7 +55,7 @@
   <section class="portada" id="inicio">
     <div class="portada-lienzo">
     <div class="portada-foto">
-      <img src="assets/fotos/img-2138.webp" alt="Daniela y Mauricio junto al río" width="1600" height="1066" decoding="async">
+      <img src="assets/fotos/img-2138.webp" srcset="assets/fotos/mini/img-2138.webp 820w, assets/fotos/img-2138-1200.webp 1200w, assets/fotos/img-2138.webp 1600w" sizes="(min-width: 900px) 947px, (min-width: 640px) 888px, 148vw" alt="Daniela y Mauricio junto al río" width="1600" height="1066" decoding="async" fetchpriority="high">
     </div>
     <img class="portada-nombres" src="assets/img/nombres.webp" alt="Daniela y Mauricio" width="1000" height="500" decoding="async" data-revela="arriba">
     <div class="cuenta" data-revela="zoom" role="timer" aria-label="Cuenta regresiva para la boda">
@@ -159,7 +159,7 @@
           <span class="rsvp-flecha der" aria-hidden="true">›</span>
           <button class="rsvp-dragon" id="rsvpDragon" type="button" role="slider" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"
             aria-valuetext="Sin respuesta" aria-label="Desliza el dragón: izquierda no podré asistir, derecha sí asistiré. También puedes usar las flechas del teclado.">
-            <img src="assets/img/emblema-dorado.webp" alt="" width="360" height="354" draggable="false">
+            <img src="assets/img/emblema-dorado.webp" alt="" width="360" height="354" draggable="false" loading="lazy">
           </button>
         </div>
         <span class="rsvp-op rsvp-si">Sí, asistiré</span>
@@ -236,7 +236,7 @@
 </dialog>
 
 <noscript><p class="noscript">Esta invitación necesita JavaScript para mostrarse.</p></noscript>
-<script src="js/config.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/config.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>
