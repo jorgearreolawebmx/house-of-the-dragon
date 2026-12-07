@@ -14,6 +14,11 @@
 
   // Textos simples: <x data-cfg="ruta.en.config">
   document.querySelectorAll('[data-cfg]').forEach(function (n) { var v = get(n.dataset.cfg); if (v != null) n.textContent = v; });
+  // Cassiodore Fraktura no trae dibujado el «¡»: se compone con su propio «!» girado 180°.
+  document.querySelectorAll('.cierre-titulo').forEach(function (n) {
+    var t = n.textContent;
+    if (t.charAt(0) === '¡') { n.setAttribute('aria-label', t); n.textContent = ''; var a = document.createElement('span'); a.className = 'abre-exclama'; a.setAttribute('aria-hidden', 'true'); a.textContent = '!'; n.appendChild(a); n.appendChild(document.createTextNode(t.slice(1))); }
+  });
   document.title = C.novios.ella + ' & ' + C.novios.el + ' · Nuestra boda';
 
   /* ---------- contenido generado desde la configuración ---------- */
