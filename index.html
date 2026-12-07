@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daniela & Mauricio · Nuestra boda</title>
+<meta name="description" content="Invitación a la boda de Daniela y Mauricio. Dos casas, un solo fuego.">
+<meta name="theme-color" content="#120a09">
+<meta property="og:title" content="Daniela & Mauricio · Nuestra boda">
+<meta property="og:description" content="Has recibido una carta sellada. Rompe el sello para descubrir la invitación.">
+<meta property="og:image" content="assets/media/sobre-cerrado.webp">
+<link rel="icon" href="assets/img/sello.webp" type="image/webp">
+<!-- Prioridad 1: sobre cerrado -->
+<link rel="preload" as="image" href="assets/media/sobre-cerrado.webp" fetchpriority="high">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap">
+<link rel="stylesheet" href="css/estilos.css?v=4">
+</head>
+<body class="en-intro">
+
+<!-- ================= SOBRE INICIAL ================= -->
+<section id="intro" aria-label="Sobre sellado: toca el sello para abrir la invitación">
+  <div class="intro-escena">
+    <img class="intro-poster" src="assets/media/sobre-cerrado.webp" alt="" fetchpriority="high" decoding="async">
+    <video class="intro-video" id="introVideo" playsinline preload="auto" aria-hidden="true">
+      <source src="assets/media/sobre.mp4" type="video/mp4">
+    </video>
+    <div class="intro-destello" aria-hidden="true"></div>
+    <header class="intro-texto intro-arriba">
+      <p class="intro-casa">Una carta sellada para ti</p>
+      <h1 class="intro-nombres"><span data-cfg="novios.ella">Daniela</span> <em>&amp;</em> <span data-cfg="novios.el">Mauricio</span></h1>
+    </header>
+    <button class="intro-sello" id="introSello" type="button" aria-label="Romper el sello y abrir la invitación">
+      <span class="intro-anillo" aria-hidden="true"></span>
+      <span class="intro-anillo dos" aria-hidden="true"></span>
+    </button>
+    <p class="intro-texto intro-indicacion"><span class="dedo" aria-hidden="true">☝</span> Toca el sello para abrir</p>
+  </div>
+  <button class="intro-saltar" id="introSaltar" type="button">Saltar intro</button>
+</section>
+
+<!-- ================= FONDO Y PARTÍCULAS ================= -->
+<div class="fondo" aria-hidden="true">
+  <video id="fondoVideo" muted loop playsinline preload="none" poster="assets/media/fondo.webp"></video>
+</div>
+<canvas id="brasas" aria-hidden="true"></canvas>
+
+<!-- ================= INVITACIÓN =================
+     Acomodo tomado del diseño original (Weddit): cada bloque conserva el ancho
+     relativo y el orden de sus imágenes. Ninguna imagen se estira. -->
+<main id="invitacion" inert>
+
+  <!-- Portada: foto a sangre, nombres y cuenta regresiva encimados -->
+  <section class="portada" id="inicio">
+    <div class="portada-lienzo">
+    <div class="portada-foto">
+      <img src="assets/fotos/img-2138.webp" alt="Daniela y Mauricio junto al río" width="1600" height="1066" decoding="async">
+    </div>
+    <img class="portada-nombres" src="assets/img/nombres.webp" alt="Daniela y Mauricio" width="1000" height="500" decoding="async" data-revela="arriba">
+    <div class="cuenta" data-revela="zoom" role="timer" aria-label="Cuenta regresiva para la boda">
+      <img src="assets/img/cuenta-marco.webp" alt="" width="1100" height="367" decoding="async">
+      <span class="cuenta-num" id="cdDias">--</span>
+      <span class="cuenta-num" id="cdHoras">--</span>
+      <span class="cuenta-num" id="cdMin">--</span>
+      <span class="cuenta-num" id="cdSeg">--</span>
+    </div>
+    </div>
+    <p class="lema" data-revela="arriba" data-cfg="novios.lema">Dos casas, un solo fuego</p>
+    <p class="fecha-grande" data-revela="arriba" data-cfg="evento.fechaTexto"></p>
+    <p class="cuenta-fin" id="cuentaFin" hidden>¡Ha llegado el gran día!</p>
+  </section>
+
+  <!-- Pergamino con tres sellos: raspa para revelar la fecha -->
+  <section class="bloque" id="fecha">
+    <div class="raspa" data-revela="zoom">
+      <img src="assets/img/pergamino-ancho.webp" alt="" width="1100" height="543" loading="lazy">
+      <div class="raspa-celdas" id="raspaCeldas"></div>
+      <p class="raspa-pie">Raspa los sellos para revelar la fecha</p>
+    </div>
+  </section>
+
+  <!-- Sobre abierto con la invitación formal -->
+  <section class="bloque" id="mensaje">
+    <div class="sobre-abierto" data-revela="arriba">
+      <img src="assets/img/sobre-abierto.webp" alt="" width="1000" height="1184" loading="lazy">
+      <div class="sobre-carta">
+        <p class="sobre-encabezado" data-cfg="invitacionFormal.encabezado"></p>
+        <p class="sobre-texto" data-cfg="invitacionFormal.texto"></p>
+        <p class="sobre-firma" data-cfg="invitacionFormal.firma"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nuestra historia -->
+  <section class="bloque" id="historia">
+    <h2 class="titulo" data-revela="arriba">Nuestra historia</h2>
+    <div class="panel-pergamino" data-revela="arriba">
+      <ol class="historia" id="historiaLista"></ol>
+    </div>
+  </section>
+
+  <!-- Ubicaciones: catedral y Rocadragón sobre placas de piedra -->
+  <section class="bloque" id="lugares">
+    <h2 class="titulo" data-revela="arriba">¿Dónde y cuándo?</h2>
+    <div id="lugaresLista"></div>
+  </section>
+
+  <!-- Protocolo sobre la mesa de guerra, sellos como puntos -->
+  <section class="bloque" id="protocolo">
+    <div class="mesa" data-revela="arriba">
+      <h2 class="titulo mesa-titulo">Así será nuestro día</h2>
+      <ol class="protocolo" id="protocoloLista"></ol>
+      <p class="nota-prov">Horarios provisionales</p>
+    </div>
+  </section>
+
+  <!-- Vestimenta -->
+  <section class="bloque" id="vestimenta">
+    <figure class="vestimenta" data-revela="zoom">
+      <img src="assets/img/vestimenta.webp" alt="Código de vestimenta: formal de estilo medieval. El color blanco está reservado exclusivamente para la novia." width="900" height="1350" loading="lazy">
+    </figure>
+  </section>
+
+  <!-- Galería infinita dentro del marco dorado -->
+  <section class="bloque" id="galeria">
+    <h2 class="titulo" data-revela="arriba">Nuestros recuerdos</h2>
+    <div class="galeria" data-revela="zoom" aria-roledescription="carrusel" aria-label="Galería de fotografías">
+      <div class="galeria-ventana" id="galVentana"><div class="galeria-pista" id="galPista"></div></div>
+      <img class="galeria-marco" src="assets/img/marco-dorado.webp" alt="" width="1000" height="1500" loading="lazy">
+    </div>
+    <div class="galeria-controles">
+      <button class="btn-redondo" id="galPrev" type="button" aria-label="Foto anterior">‹</button>
+      <span class="galeria-contador" id="galContador" aria-live="polite">1 / 1</span>
+      <button class="btn-redondo" id="galNext" type="button" aria-label="Foto siguiente">›</button>
+    </div>
+    <p class="pie">Desliza para ver más · toca una foto para ampliarla</p>
+    <button class="btn-bronce galeria-infinita-btn" id="abrirGaleriaInfinita" type="button" aria-haspopup="dialog">Entrar a la galería infinita</button>
+  </section>
+
+  <!-- Mesa de regalos -->
+  <section class="bloque" id="regalos">
+    <img class="regalo-img" src="assets/img/regalo.webp" alt="" width="600" height="681" loading="lazy" data-revela="zoom">
+    <h2 class="titulo" data-revela="arriba">Mesa de regalos</h2>
+    <p class="texto-centro" data-revela="arriba" data-cfg="regalos.intro"></p>
+    <div class="regalos" id="regalosLista"></div>
+  </section>
+
+  <!-- Confirmación: riel dorado con el emblema del dragón -->
+  <section class="bloque" id="confirmar">
+    <h2 class="titulo" data-revela="arriba">Confirma tu asistencia</h2>
+    <p class="texto-centro" data-revela="arriba">Desliza el dragón hacia tu respuesta</p>
+    <div class="rsvp" id="rsvp" data-revela="arriba">
+      <div class="rsvp-etiquetas">
+        <span class="rsvp-op rsvp-no">‹ No podré asistir</span>
+        <span class="rsvp-op rsvp-si">Sí, confirmaré mi asistencia ›</span>
+      </div>
+      <div class="rsvp-riel" id="rsvpRiel">
+        <img src="assets/img/riel-dorado.webp" alt="" width="1000" height="356" loading="lazy">
+        <span class="rsvp-flecha izq" aria-hidden="true">‹‹</span>
+        <span class="rsvp-flecha der" aria-hidden="true">››</span>
+        <button class="rsvp-dragon" id="rsvpDragon" type="button" role="slider" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0"
+          aria-valuetext="Sin respuesta" aria-label="Desliza el dragón: izquierda no podré asistir, derecha sí asistiré. También puedes usar las flechas del teclado.">
+          <img src="assets/img/emblema-dorado.webp" alt="" width="360" height="354" draggable="false">
+        </button>
+      </div>
+      <p class="rsvp-ayuda" id="rsvpAyuda">← No · arrastra el dragón · Sí →</p>
+      <div class="rsvp-resultado" id="rsvpResultado" hidden aria-live="polite">
+        <p class="rsvp-eleccion" id="rsvpEleccion"></p>
+        <blockquote class="rsvp-mensaje" id="rsvpMensaje"></blockquote>
+        <a class="btn-bronce" id="rsvpWhats" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <p class="rsvp-nota">Tu respuesta queda registrada cuando envías el mensaje desde WhatsApp.</p>
+        <button class="btn-texto" id="rsvpCambiar" type="button">Cambiar respuesta</button>
+      </div>
+      <p class="rsvp-limite" data-cfg="rsvp.fechaLimite"></p>
+    </div>
+  </section>
+
+  <!-- Cámara: comparte tus recuerdos -->
+  <section class="bloque" id="fotos">
+    <img class="camara-img" src="assets/img/camara.webp" alt="" width="520" height="323" loading="lazy" data-revela="zoom">
+    <h2 class="titulo" data-revela="arriba" data-cfg="fotosInvitados.titulo"></h2>
+    <p class="texto-centro" data-revela="arriba" data-cfg="fotosInvitados.texto"></p>
+    <button class="hashtag" id="hashtag" type="button" data-revela="arriba"><span data-cfg="fotosInvitados.hashtag"></span><small id="hashtagAviso">Toca para copiar</small></button>
+  </section>
+
+  <!-- Tablilla final con el sello que regresa al sobre -->
+  <section class="bloque" id="cierre">
+    <div class="tablilla" data-revela="arriba">
+      <img src="assets/img/tablilla.webp" alt="" width="1000" height="1500" loading="lazy">
+      <div class="tablilla-texto">
+        <h2 class="cierre-titulo" data-cfg="cierre.titulo">¡Gracias!</h2>
+        <p data-cfg="cierre.texto"></p>
+        <span class="cierre-adorno" aria-hidden="true"></span>
+        <p class="cierre-firma"><span data-cfg="novios.ella"></span> &amp; <span data-cfg="novios.el"></span></p>
+      </div>
+      <button class="sello-final" id="selloFinal" type="button" aria-label="Volver al sobre sellado">
+        <img src="assets/img/sello.webp" alt="" width="420" height="428" loading="lazy">
+      </button>
+      <p class="sello-final-txt">Toca el sello para volver al sobre</p>
+    </div>
+  </section>
+</main>
+
+<!-- Música: un solo reproductor persistente -->
+<audio id="musica" preload="none" loop></audio>
+<button class="musica" id="musicaBtn" type="button" aria-pressed="false" aria-label="Activar música" hidden>
+  <img class="m-on" src="assets/img/musica-on.webp" alt="" width="200" height="240">
+  <img class="m-off" src="assets/img/musica-off.webp" alt="" width="200" height="240">
+</button>
+<button class="musica-aviso" id="musicaAviso" type="button" hidden>♪ Toca para activar la música</button>
+
+<!-- Visor de fotos -->
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Fotografía ampliada" hidden>
+  <img id="visorImg" alt="">
+  <button class="visor-cerrar" id="visorCerrar" type="button" aria-label="Cerrar">×</button>
+  <button class="visor-nav prev" id="visorPrev" type="button" aria-label="Anterior">‹</button>
+  <button class="visor-nav next" id="visorNext" type="button" aria-label="Siguiente">›</button>
+  <p class="visor-contador" id="visorContador"></p>
+</div>
+
+<!-- Galería infinita a pantalla completa (motor reutilizado de Abril y Ricardo, se carga al abrirla) -->
+<section class="gi-shell" id="galeriaInfinita" role="dialog" aria-modal="true" aria-label="Galería infinita de Daniela y Mauricio" aria-hidden="true">
+  <div class="gi-motor" id="giMotor"></div>
+  <p class="gi-titulo">Nuestra historia sin fin</p>
+  <button class="gi-cerrar" id="giCerrar" type="button" aria-label="Cerrar galería">×</button>
+</section>
+
+<!-- Ventana de avisos (regalos) -->
+<dialog class="aviso" id="aviso">
+  <h3 id="avisoTitulo"></h3>
+  <p id="avisoTexto"></p>
+  <form method="dialog"><button class="btn-bronce" type="submit">Entendido</button></form>
+</dialog>
+
+<noscript><p class="noscript">Esta invitación necesita JavaScript para mostrarse.</p></noscript>
+<script src="js/config.js?v=4"></script>
+<script src="js/app.js?v=4"></script>
+</body>
+</html>
