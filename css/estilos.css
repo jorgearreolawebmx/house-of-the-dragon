@@ -77,10 +77,8 @@ body.sin-transicion #intro { transition: none; }
 
 /* ======================= FONDO Y BRASAS ======================= */
 /* Igual que el diseño original (Weddit «mobile-column»): el fondo ocupa solo la columna de la invitación, no toda la pantalla */
-.fondo { position: fixed; top: 0; bottom: 0; left: 50%; width: var(--ancho); transform: translateX(-50%); z-index: 0; overflow: hidden; background: #0b0605 url("../assets/media/fondo.webp") center / cover; }
-.fondo video { width: 100%; height: 100%; object-fit: cover; opacity: .9; }
-.fondo::after { content: ""; position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 50% 40%, rgba(10,5,4,.2), rgba(8,4,3,.75) 75%), linear-gradient(rgba(8,4,3,.3), rgba(8,4,3,.5)); }
+.fondo { position: fixed; top: 0; bottom: 0; left: 50%; width: var(--ancho); transform: translateX(-50%); z-index: 0; overflow: hidden; background: #0b0605 url("../assets/media/fondo.webp?v=2") center / cover; }
+.fondo video { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Brasas en primer plano: encima del contenido, sin bloquear toques */
 #brasas { position: fixed; inset: 0; z-index: 30; width: 100%; height: 100%; pointer-events: none; }
 

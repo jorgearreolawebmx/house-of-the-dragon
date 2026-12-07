@@ -113,7 +113,7 @@
     musica.preload = 'auto';
     var fv = $('fondoVideo');
     var ahorro = navigator.connection && navigator.connection.saveData;
-    if (!reduceMotion && !ahorro) fv.src = 'assets/media/fondo.mp4';
+    if (!reduceMotion && !ahorro) fv.src = 'assets/media/fondo.mp4?v=2';
   }
   // Después de que el sobre esté visible, se adelanta la descarga de la música.
   window.addEventListener('load', function () { setTimeout(function () { musica.preload = 'auto'; musica.load(); }, 600); });
