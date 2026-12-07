@@ -27,8 +27,3 @@ Después de editar, sube el número `?v=` en `index.html` para que los teléfono
 Coloca `nombre.webp` en `assets/fotos/` (máx. 1600 px) y una copia de ~820 px en `assets/fotos/mini/`,
 y añade `'nombre'` a la lista `galeria` de `js/config.js`.
 
-## Tipografía «Cassiodore Fraktura»
-El título «¡Gracias!» usa *Cassiodore Fraktura* de Charles Boisart (DaFont, licencia **Donationware**),
-convertida a WOFF2 en `assets/fuentes/`. La fuente no trae dibujado el «¡», así que se compone girando su «!».
-Por ser donationware, el autor pide una donación voluntaria; para uso comercial conviene contactarlo:
-https://www.dafont.com/cassiodore-fraktura.font

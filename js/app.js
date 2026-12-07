@@ -14,11 +14,6 @@
 
   // Textos simples: <x data-cfg="ruta.en.config">
   document.querySelectorAll('[data-cfg]').forEach(function (n) { var v = get(n.dataset.cfg); if (v != null) n.textContent = v; });
-  // Cassiodore Fraktura no trae dibujado el «¡»: se compone con su propio «!» girado 180°.
-  document.querySelectorAll('.cierre-titulo').forEach(function (n) {
-    var t = n.textContent;
-    if (t.charAt(0) === '¡') { n.setAttribute('aria-label', t); n.textContent = ''; var a = document.createElement('span'); a.className = 'abre-exclama'; a.setAttribute('aria-hidden', 'true'); a.textContent = '!'; n.appendChild(a); n.appendChild(document.createTextNode(t.slice(1))); }
-  });
   document.title = C.novios.ella + ' & ' + C.novios.el + ' · Nuestra boda';
 
   /* ---------- contenido generado desde la configuración ---------- */
@@ -377,10 +372,10 @@
 
   /* ---------- confirmación con el dragón deslizable ---------- */
   (function rsvp() {
-    var cont = $('rsvp'), riel = $('rsvpRiel'), drag = $('rsvpDragon');
-    var x = 0, max = 0, inicio = 0, px0 = 0, activo = false, bloqueado = false;
-    var CLAVE = 'dym-rsvp';
-    function medir() { max = (riel.clientWidth - drag.clientWidth) / 2 - riel.clientWidth * 0.035; }
+    var cont = $('rsvp'), riel = $('rsvpRiel'), drag = $('rsvpDragon'), form = $('rsvpResultado'), nombre = $('rsvpNombre');
+    var x = 0, max = 0, inicio = 0, px0 = 0, activo = false, eleccion = '';
+    var CLAVE_NOMBRE = 'dym-rsvp-nombre';
+    function medir() { max = Math.max(10, (riel.getBoundingClientRect().width - drag.getBoundingClientRect().width) / 2 - riel.getBoundingClientRect().width * 0.035); }
     function poner(v, anim) {
       x = Math.max(-max, Math.min(max, v));
       drag.classList.toggle('vuelve', !!anim);
@@ -389,47 +384,56 @@
       cont.dataset.lado = k > 0.25 ? 'si' : k < -0.25 ? 'no' : '';
       drag.setAttribute('aria-valuenow', k.toFixed(2));
     }
-    new ResizeObserver(function () { medir(); poner(bloqueado ? (cont.dataset.eleccion === 'si' ? max : -max) : 0); }).observe(riel);
+    new ResizeObserver(function () { medir(); poner(eleccion === 'si' ? max : eleccion === 'no' ? -max : 0); }).observe(riel);
+    // El dragón siempre se puede volver a deslizar (sin bloqueo por respuestas anteriores).
     drag.addEventListener('pointerdown', function (e) {
-      if (bloqueado) return;
-      medir(); activo = true; px0 = e.clientX; inicio = x; drag.setPointerCapture(e.pointerId); drag.classList.add('arrastrando');
+      medir(); activo = true; px0 = e.clientX; inicio = x; drag.classList.add('arrastrando'); drag.classList.remove('vuelve');
+      try { drag.setPointerCapture(e.pointerId); } catch (er) {}
+      e.preventDefault();
     });
-    drag.addEventListener('pointermove', function (e) { if (activo) poner(inicio + e.clientX - px0); });
+    drag.addEventListener('pointermove', function (e) { if (activo) { e.preventDefault(); poner(inicio + e.clientX - px0); } });
     function soltar() {
       if (!activo) return; activo = false; drag.classList.remove('arrastrando');
-      if (x >= max * 0.82) elegir('si'); else if (x <= -max * 0.82) elegir('no'); else poner(0, true);
+      if (x >= max * 0.7) elegir('si'); else if (x <= -max * 0.7) elegir('no'); else poner(eleccion === 'si' ? max : eleccion === 'no' ? -max : 0, true);
     }
     drag.addEventListener('pointerup', soltar);
     drag.addEventListener('pointercancel', soltar);
+    drag.addEventListener('lostpointercapture', soltar);
+    // Tocar una etiqueta también elige
+    document.querySelector('.rsvp-no').addEventListener('click', function () { medir(); elegir('no'); });
+    document.querySelector('.rsvp-si').addEventListener('click', function () { medir(); elegir('si'); });
     drag.addEventListener('keydown', function (e) {
-      if (bloqueado) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); medir(); poner(max, true); elegir('si'); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); medir(); poner(-max, true); elegir('no'); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); medir(); elegir('si'); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); medir(); elegir('no'); }
     });
-    function urlWhats(op) { return 'https://wa.me/' + C.rsvp.telefono + '?text=' + encodeURIComponent(op === 'si' ? C.rsvp.mensajeSi : C.rsvp.mensajeNo); }
-    function mostrarResultado(op) {
-      bloqueado = true;
-      cont.dataset.eleccion = op;
+    function mensaje(op) {
+      var base = op === 'si' ? C.rsvp.mensajeSi : C.rsvp.mensajeNo, n = nombre.value.trim();
+      return n ? base + '\n\n— ' + n : base;
+    }
+    function urlWhats(op) { return 'https://wa.me/' + C.rsvp.telefono + '?text=' + encodeURIComponent(mensaje(op)); }
+    function elegir(op) {
+      eleccion = op; cont.dataset.eleccion = op;
       poner(op === 'si' ? max : -max, true);
       drag.setAttribute('aria-valuetext', op === 'si' ? 'Sí asistiré' : 'No podré asistir');
       $('rsvpEleccion').textContent = op === 'si' ? '✦ Sí, confirmaré mi asistencia ✦' : 'No podré asistir';
-      $('rsvpMensaje').textContent = op === 'si' ? C.rsvp.mensajeSi : C.rsvp.mensajeNo;
-      $('rsvpWhats').href = urlWhats(op);
-      $('rsvpResultado').hidden = false; $('rsvpAyuda').hidden = true;
+      $('rsvpMensaje').textContent = mensaje(op);
+      $('rsvpError').hidden = true;
+      form.hidden = false; $('rsvpAyuda').hidden = true;
+      setTimeout(function () { if (!nombre.value) nombre.focus({ preventScroll: true }); form.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 350);
     }
-    function elegir(op) {
-      if (bloqueado) return; // evita respuestas duplicadas por doble gesto
-      mostrarResultado(op);
-      try { localStorage.setItem(CLAVE, op); } catch (e) {}
-      var w = window.open(urlWhats(op), '_blank', 'noopener');
-      if (w === null) { /* bloqueado: queda el botón «Enviar por WhatsApp» */ }
-    }
+    nombre.addEventListener('input', function () { $('rsvpMensaje').textContent = mensaje(eleccion); if (nombre.value.trim()) $('rsvpError').hidden = true; });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!nombre.value.trim()) { $('rsvpError').hidden = false; nombre.focus(); return; }
+      try { localStorage.setItem(CLAVE_NOMBRE, nombre.value.trim()); } catch (er) {}
+      var url = urlWhats(eleccion), w = window.open(url, '_blank', 'noopener');
+      if (!w) location.href = url;
+    });
     $('rsvpCambiar').addEventListener('click', function () {
-      bloqueado = false; delete cont.dataset.eleccion; $('rsvpResultado').hidden = true; $('rsvpAyuda').hidden = false;
-      try { localStorage.removeItem(CLAVE); } catch (e) {}
+      eleccion = ''; delete cont.dataset.eleccion; form.hidden = true; $('rsvpAyuda').hidden = false;
       poner(0, true); drag.setAttribute('aria-valuetext', 'Sin respuesta'); drag.focus();
     });
-    try { var prev = localStorage.getItem(CLAVE); if (prev === 'si' || prev === 'no') requestAnimationFrame(function () { medir(); mostrarResultado(prev); }); } catch (e) {}
+    try { localStorage.removeItem('dym-rsvp'); var n0 = localStorage.getItem(CLAVE_NOMBRE); if (n0) nombre.value = n0; } catch (e) {}
   })();
 
   /* ---------- aparición al desplazarse (en ambos sentidos) ---------- */
